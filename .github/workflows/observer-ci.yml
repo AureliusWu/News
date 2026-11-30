@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - '.github/workflows/deploy-gh-pages.yml'
       - '.github/workflows/observe-news.yml'
       - '.github/workflows/observer-ci.yml'
       - 'scripts/observe-public*.mjs'
@@ -17,6 +18,7 @@ on:
       - 'scripts/release-receipt*.mjs'
       - 'scripts/snapshot-pair.mjs'
       - 'scripts/ai-feature-policy.mjs'
+      - 'scripts/pages-data-only.test.mjs'
       - 'backend/config/ai_features.json'
 
 permissions:
@@ -42,3 +44,4 @@ jobs:
           scripts/release-receipt.test.mjs
           scripts/summarize-observer-run.test.mjs
           scripts/observe-public.test.mjs
+          scripts/pages-data-only.test.mjs
