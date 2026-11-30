@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       source_ref:
-        description: Exact application tag/ref to check out while deployment remains on the protected main workflow
+        description: Exact application tag/ref (revision binding only for a data-only refresh)
         type: string
         default: ''
       formal_release:
@@ -45,9 +45,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_ref || github.ref }}
-      - name: Record checked-out source
-        run: echo "NEWS_SOURCE_REVISION=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          ref: ${{ (!inputs.data_only && inputs.source_ref) || github.sha }}
+          persist-credentials: false
+      - name: Resolve the pinned application revision for a data-only refresh
+        if: inputs.data_only && inputs.source_ref != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          path: artifacts/data-only-app-source
+          persist-credentials: false
+          sparse-checkout: frontend/package.json
+          sparse-checkout-cone-mode: false
+      - name: Bind the application revision before collecting data
+        env:
+          DATA_ONLY: ${{ inputs.data_only }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+          RESTORE_RELEASE: ${{ inputs.restore_release }}
+          FORMAL_BUILD: ${{ inputs.formal_release }}
+        run: |
+          code_revision="$(git rev-parse HEAD)"
+          app_revision="$code_revision"
+          if [[ "$DATA_ONLY" == true ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            test "$PAGES_DATA_MODE" = snapshot
+            test "$code_revision" = "$GITHUB_SHA"
+            test -z "$RESTORE_RELEASE"
+            test "$FORMAL_BUILD" != true
+            if [[ -n "$SOURCE_REF" ]]; then
+              app_revision="$(git -C artifacts/data-only-app-source rev-parse HEAD)"
+            fi
+          fi
+          printf 'NEWS_SOURCE_REVISION=%s\n' "$app_revision" >> "$GITHUB_ENV"
+          printf 'Pages workflow checkout: %s\nApplication revision binding: %s\n' "$code_revision" "$app_revision"
       - name: Checkout the reviewed release control record
         if: inputs.formal_release
         uses: actions/checkout@v4
