@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-const workflow = readFileSync(new URL('../.github/workflows/deploy-gh-pages.yml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../.github/workflows/deploy-gh-pages.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const bindingStep = workflow.split('      - name: Bind the application revision before collecting data\n')[1]
   ?.split('\n      - name: ')[0];
 const script = bindingStep?.split('        run: |\n')[1]?.split('\n')
