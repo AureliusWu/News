@@ -8,14 +8,27 @@ import {isSnapshotPair} from './snapshot-pair.mjs';
 const base = new URL('https://aureliuswu.github.io/News/');
 const WINDOW_MS = 7 * 86400000;
 const MAX_SCHEDULE_RUNS = 400;
+const MAX_PUBLIC_BODY_BYTES = 8 * 1024 * 1024;
 
-async function getPublicResource(path, optional = false) {
+export async function getPublicResource(path, optional = false, fetchResource = fetch) {
   const start = performance.now();
-  const response = await fetch(new URL(path, base), {cache: 'no-store', signal: AbortSignal.timeout(25000)});
-  const body = await response.text();
-  if (Buffer.byteLength(body) > 8 * 1024 * 1024) throw new Error(path + ': oversized response');
-  if (!response.ok && !(optional && response.status === 404)) throw new Error(path + ': HTTP ' + response.status);
-  return {status: response.status, elapsed_ms: Math.round(performance.now() - start), bytes: Buffer.byteLength(body), body};
+  const response = await fetchResource(new URL(path, base), {cache: 'no-store', signal: AbortSignal.timeout(25000)});
+  if (!response.ok && !(optional && response.status === 404)) {
+    await response.body?.cancel();
+    throw new Error(path + ': HTTP ' + response.status);
+  }
+  const decoder = new TextDecoder();
+  const chunks = [];
+  let bytes = 0;
+  if (response.body) {
+    for await (const chunk of response.body) {
+      bytes += chunk.byteLength;
+      if (bytes > MAX_PUBLIC_BODY_BYTES) throw new Error(path + ': oversized response');
+      chunks.push(decoder.decode(chunk, {stream: true}));
+    }
+    chunks.push(decoder.decode());
+  }
+  return {status: response.status, elapsed_ms: Math.round(performance.now() - start), bytes, body: chunks.join('')};
 }
 
 function listScheduledRuns(since) {

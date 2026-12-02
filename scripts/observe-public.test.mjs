@@ -1,9 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {observePublic, summarizeScheduledRuns} from './observe-public.mjs';
+import {getPublicResource, observePublic, summarizeScheduledRuns} from './observe-public.mjs';
 
 const now = new Date('2026-11-20T04:00:00Z');
 const hour = 3600000;
+
+test('public response limit cancels before reading an oversized chunked body to completion', async () => {
+  let canceled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(1024 * 1024)); },
+    cancel() { canceled = true; },
+  });
+  await assert.rejects(getPublicResource('fixture', false, async () => new Response(stream)), /oversized response/);
+  assert.equal(canceled, true);
+});
+
+test('public response reader preserves UTF-8 split across network chunks', async () => {
+  const buffer = new TextEncoder().encode('武汉');
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(buffer.subarray(0, 2));
+      controller.enqueue(buffer.subarray(2));
+      controller.close();
+    },
+  });
+  const result = await getPublicResource('fixture', false, async () => new Response(stream));
+  assert.equal(result.body, '武汉');
+  assert.equal(result.bytes, buffer.byteLength);
+});
 
 function run(id, hoursAgo, event = 'schedule') {
   return {databaseId: id, createdAt: new Date(now.getTime() - hoursAgo * hour).toISOString(), event};
