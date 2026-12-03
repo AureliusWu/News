@@ -21,20 +21,39 @@
 
 ## 本地开发
 
+前端从仓库根目录开始，使用已提交的 npm 锁文件：
+
 ```bash
-# 前端
 cd frontend
-npm install
+npm ci
+npm run typecheck
 npm test
 npm run dev
-
-# 后端（可选开发路径；从上面的 frontend 返回到同级 backend）
-cd ../backend
-python -m pip install -r requirements.txt
-pytest
 ```
 
-环境变量见 `.env.example`。
+可选后端与快照采集器都使用 Python 3.12，推荐使用两个独立虚拟环境（它们的依赖版本不同）。以下命令各自从仓库根目录开始：
+
+```bash
+# 后端环境
+python -m pip install -r backend/requirements.lock
+cd backend
+python -m pytest -q
+```
+
+```bash
+# 快照环境
+python -m pip install -r scripts/snapshot/requirements.lock
+python -m unittest discover -s scripts/snapshot -p 'test*.py'
+```
+
+修改直接依赖后，在仓库根目录更新对应锁文件并重跑测试：
+
+```bash
+uv pip compile --universal --python-version 3.12 backend/requirements.txt -o backend/requirements.lock
+uv pip compile --universal --python-version 3.12 scripts/snapshot/requirements.txt -o scripts/snapshot/requirements.lock
+```
+
+[`.env.example`](.env.example) 是本机可选后端 / 历史 Docker 路径的配置模板，不是访问公开 Pages 所需条件。锁文件供本机和新变更验证使用；不改已发布应用、计划刷新或历史候选回归的安装约定。
 
 ## AI / 维护者入口
 

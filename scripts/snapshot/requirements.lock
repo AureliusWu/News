@@ -1,0 +1,13 @@
+# Generated with uv for Python 3.12; see README.md to refresh.
+anyio==4.16.0
+beautifulsoup4==4.14.3
+certifi==2026.11.20
+feedparser==6.0.12
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.20
+pyyaml==6.0.3
+sgmllib3k==1.0.0
+soupsieve==4.1.4
+typing-extensions==4.16.0
