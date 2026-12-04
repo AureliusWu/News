@@ -4,6 +4,8 @@ __pycache__/
 .DS_Store
 .vscode/
 .env
+.env.*
+!.env.example
 .venv/
 .pytest_cache/
 artifacts/
@@ -12,6 +14,7 @@ artifacts/
 frontend/dist/
 frontend/node_modules/
 frontend/public/data/
+*.tsbuildinfo
 
 # Generated per build
 frontend/public/release.json
