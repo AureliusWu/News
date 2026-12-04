@@ -21,7 +21,7 @@
 
 ## 本地开发
 
-前端从仓库根目录开始，使用已提交的 npm 锁文件：
+前端使用 Node.js 22。从仓库根目录开始，使用已提交的 npm 锁文件：
 
 ```bash
 cd frontend
@@ -54,6 +54,8 @@ uv pip compile --universal --python-version 3.12 scripts/snapshot/requirements.t
 ```
 
 [`.env.example`](.env.example) 是本机可选后端 / 历史 Docker 路径的配置模板，不是访问公开 Pages 所需条件。锁文件供本机和新变更验证使用；不改已发布应用、计划刷新或历史候选回归的安装约定。
+
+前端通过 Vite 读取 `frontend/.env.local`。常规前端门禁见 [前端 CI](.github/workflows/ci.yml)，Python 锁和观察器由 [观察器 CI](.github/workflows/observer-ci.yml) 校验。
 
 ## AI / 维护者入口
 
