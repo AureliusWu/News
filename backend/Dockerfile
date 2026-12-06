@@ -8,6 +8,7 @@ COPY backend/migrations ./migrations
 COPY backend/tests ./tests
 COPY worker ./worker
 COPY config ./config
-RUN useradd --create-home --uid 10001 news
-USER news
+# Debian reserves the news account.
+RUN useradd --create-home --uid 10001 news-app
+USER news-app
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
