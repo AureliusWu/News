@@ -84,6 +84,10 @@ Pages 采集器对配置中显式设置 `publication_metadata: json_ld_date_publ
 
 V0.1 保持单体服务形态，只保留最小可运行骨架。
 
+## Docker 构建验证
+
+历史 Compose 栈继续使用现有 Dockerfile。影响构建输入的 PR 会分别构建后端和前端镜像，采集 worker 复用后端镜像。构建使用临时占位值解析 Compose，验证范围止于 Runner 本地镜像。
+
 ## V0.2 native runtime status, 2026-09-16
 
 The current local route is WSL2 Ubuntu/systemd, not Docker Desktop. Official

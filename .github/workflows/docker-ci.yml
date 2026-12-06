@@ -1,0 +1,42 @@
+name: News Docker image builds
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.dockerignore'
+      - '.github/workflows/docker-ci.yml'
+      - 'docker-compose.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'worker/**'
+      - 'config/**'
+      - 'infra/nginx/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-docker-images-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docker-images:
+    name: Build Compose images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: build-only
+      MINIFLUX_DB_PASSWORD: build-only
+      MINIFLUX_ADMIN_PASSWORD: build-only
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Validate the Compose configuration
+        run: docker compose --project-name news-image-check --env-file /dev/null config --quiet
+      - name: Build the backend and frontend images
+        run: docker compose --project-name news-image-check --env-file /dev/null build --pull backend frontend
+      - name: Verify both images exist locally
+        run: docker image inspect --format '{{.Id}}' global-news-app:0.2.0 news-image-check-frontend
