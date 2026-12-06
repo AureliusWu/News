@@ -70,9 +70,10 @@ from the local proxy. The cloud report is authoritative for publication.
 Reuse mature RSS/HTML/HTTP/YAML libraries rather than writing a feed parser:
 `feedparser 6.0.12` (BSD-2-Clause), `beautifulsoup4 4.14.3` (MIT),
 `httpx 0.28.1` (BSD-3-Clause), and `PyYAML 6.0.3` (MIT).
-Versions are pinned in `scripts/snapshot/requirements.txt`, installed in an
-isolated environment rather than the native backend environment. News content
-rights remain with publishers; library licenses do not grant permission to
+Scheduled and data-only refreshes install `scripts/snapshot/requirements.lock`
+in a dedicated Python environment. An explicitly selected application revision
+without a lock uses its own `scripts/snapshot/requirements.txt`. News content
+rights remain with publishers. Library licenses do not grant permission to
 republish full articles.
 
 ## Verification and rollback

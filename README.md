@@ -53,7 +53,7 @@ uv pip compile --universal --python-version 3.12 backend/requirements.txt -o bac
 uv pip compile --universal --python-version 3.12 scripts/snapshot/requirements.txt -o scripts/snapshot/requirements.lock
 ```
 
-[`.env.example`](.env.example) 是本机可选后端 / 历史 Docker 路径的配置模板，不是访问公开 Pages 所需条件。锁文件供本机和新变更验证使用；不改已发布应用、计划刷新或历史候选回归的安装约定。
+[`.env.example`](.env.example) 是本机可选后端 / 历史 Docker 路径的配置模板，不是访问公开 Pages 所需条件。本地验证与 Docker 构建使用提交的锁文件。Pages 的主线快照采集也使用锁文件。显式选择早于锁文件的应用版本构建时，Pages 使用该版本的直接依赖清单。
 
 前端通过 Vite 读取 `frontend/.env.local`。常规前端门禁见 [前端 CI](.github/workflows/ci.yml)，Python 锁和观察器由 [观察器 CI](.github/workflows/observer-ci.yml) 校验。
 
