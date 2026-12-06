@@ -8,6 +8,7 @@ COPY backend/migrations ./migrations
 COPY backend/tests ./tests
 COPY worker ./worker
 COPY config ./config
+COPY backend/config/event_promotions.json backend/config/event_quality_gate.json ./config/
 # Debian reserves the news account.
 RUN useradd --create-home --uid 10001 news-app
 USER news-app
