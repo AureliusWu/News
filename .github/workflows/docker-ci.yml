@@ -1,0 +1,58 @@
+name: News Docker image builds
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.dockerignore'
+      - '.github/workflows/docker-ci.yml'
+      - 'docker-compose.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'worker/**'
+      - 'config/**'
+      - 'infra/nginx/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-docker-images-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docker-images:
+    name: Build Compose images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: build-only
+      MINIFLUX_DB_PASSWORD: build-only
+      MINIFLUX_ADMIN_PASSWORD: build-only
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Validate the Compose configuration
+        run: docker compose --project-name news-image-check --env-file /dev/null config --quiet
+      - name: Build the backend and frontend images
+        run: docker compose --project-name news-image-check --env-file /dev/null build --pull backend frontend
+      - name: Verify the local images
+        run: |
+          docker image inspect --format '{{.Id}}' global-news-app:0.2.0 news-image-check-frontend
+          docker run --rm --network none --interactive --entrypoint python global-news-app:0.2.0 - <<'PYTHON'
+          import json
+          import os
+
+          from app.services.event_acceptance import GATE_PATH, validate_gate
+          from app.services.event_trends import POLICY_PATH, validate_policy
+
+          assert os.getuid() == 10001
+          validate_gate(json.loads(GATE_PATH.read_text(encoding="utf-8")))
+          validate_policy(json.loads(POLICY_PATH.read_text(encoding="utf-8")))
+          PYTHON
+          docker run --rm --network none --entrypoint sh news-image-check-frontend -ec '
+            test -s /usr/share/nginx/html/index.html
+            test -s /usr/share/nginx/html/sw.js
+          '
