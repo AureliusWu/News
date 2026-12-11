@@ -39,8 +39,8 @@ jobs:
       NEWS_AUTO_RECOVERY_ENABLED: ${{ vars.NEWS_AUTO_RECOVERY_ENABLED || 'false' }}
       NEWS_RECOVERY_REF: ${{ vars.NEWS_RECOVERY_REF }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Test report binding and freshness rules before observation
@@ -66,7 +66,7 @@ jobs:
           cat artifacts/v1-cloud-observer/report.json >> "$GITHUB_STEP_SUMMARY"
       - name: Save bounded independent history
         if: ${{ always() && steps.history.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: news-independent-observations
           path: |
@@ -76,7 +76,7 @@ jobs:
           if-no-files-found: error
       - name: Preserve this run's raw observation even when history recovery fails
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: news-independent-raw-observation
           path: artifacts/v1-cloud-observer/incoming/

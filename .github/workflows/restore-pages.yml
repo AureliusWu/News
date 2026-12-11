@@ -45,8 +45,8 @@ jobs:
       FROZEN_BASELINE: ${{ inputs.frozen_baseline }}
       RELEASE_VERSION: ${{ inputs.release_version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Test bounded exact restoration
@@ -63,12 +63,12 @@ jobs:
             echo 'Choose exactly one verified source run or committed frozen baseline.' >&2
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: paired-restore-evidence
           path: artifacts/restore-report.json
           retention-days: 8
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: artifacts/restored-pages
           retention-days: 8
@@ -84,4 +84,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

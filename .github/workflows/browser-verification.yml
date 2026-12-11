@@ -36,20 +36,20 @@ jobs:
       BASELINE_ROOT: ${{ github.workspace }}/verification-inputs/baseline
       CANDIDATE_ROOT: ${{ github.workspace }}/verification-inputs/candidate
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.baseline_ref }}
           path: verification-inputs/baseline
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.candidate_ref }}
           path: verification-inputs/candidate
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -62,7 +62,7 @@ jobs:
           npm ci --prefix scripts/browser
           npm ci --prefix verification-inputs/baseline/frontend
           npm ci --prefix verification-inputs/candidate/frontend
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Candidate Python dependencies
@@ -112,7 +112,7 @@ jobs:
           node scripts/browser/performance.mjs
       - name: Preserve every run, frozen input and failure trace
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: isolated-browser-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/ci-browser-verification/
@@ -129,20 +129,20 @@ jobs:
       BASELINE_ROOT: ${{ github.workspace }}/verification-inputs/baseline
       CANDIDATE_ROOT: ${{ github.workspace }}/verification-inputs/candidate
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.baseline_ref }}
           path: verification-inputs/baseline
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.candidate_ref }}
           path: verification-inputs/candidate
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -155,7 +155,7 @@ jobs:
           npm ci --prefix scripts/browser
           npm ci --prefix verification-inputs/baseline/frontend
           npm ci --prefix verification-inputs/candidate/frontend
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: isolated-browser-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/ci-browser-verification
@@ -166,7 +166,7 @@ jobs:
         run: npm test
       - name: Preserve Windows scope and every failure trace
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: windows-edge-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/ci-browser-verification/
