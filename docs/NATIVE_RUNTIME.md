@@ -54,7 +54,9 @@ Random native credentials are generated once and stored under root-only
 `/etc/global-news/` with file mode 0600. The repository `.env` is unchanged.
 Back up native credentials with the two database backups, never into Git.
 
-The installer uses Python 3.12 and the existing pinned backend requirements.
+The installer uses Python 3.12 and installs the complete dependency set from
+`backend/requirements.lock`. Refresh the lock from the direct requirements using
+the command in [README](../README.md).
 Miniflux and Node downloads have pinned SHA-256 checks. Node is 24.21.0 LTS;
 RSSHub is pinned to commit `67305a500b0c90fba23a9155440ed28d2b011a6b`, with its
 frozen pnpm lockfile and pnpm 10.34.5. RSSHub remains an independent AGPL-3.0
