@@ -66,7 +66,7 @@ jobs:
       - name: Verify Compose ingestion and proxied API
         run: |
           docker compose --env-file /dev/null up -d --no-build --wait --wait-timeout 120 postgres backend frontend
-          docker compose --env-file /dev/null run --rm --no-deps --no-build -T worker python - < scripts/tests/news_compose_smoke.py
+          docker compose --env-file /dev/null run --rm --no-deps --pull never -T worker python - < scripts/tests/news_compose_smoke.py
       - name: Show Compose logs on failure
         if: failure()
         run: docker compose --env-file /dev/null logs --no-color --tail=80 postgres backend frontend
