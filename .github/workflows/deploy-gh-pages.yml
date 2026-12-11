@@ -43,13 +43,13 @@ jobs:
       PAGES_DATA_MODE: ${{ vars.PAGES_DATA_MODE || 'api' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ (!inputs.data_only && inputs.source_ref) || github.sha }}
           persist-credentials: false
       - name: Resolve the pinned application revision for a data-only refresh
         if: inputs.data_only && inputs.source_ref != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source_ref }}
           path: artifacts/data-only-app-source
@@ -79,7 +79,7 @@ jobs:
           printf 'Pages workflow checkout: %s\nApplication revision binding: %s\n' "$code_revision" "$app_revision"
       - name: Checkout the reviewed release control record
         if: inputs.formal_release
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           path: artifacts/release-control
@@ -88,7 +88,7 @@ jobs:
             scripts
             docs/releases
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -124,7 +124,7 @@ jobs:
           printf 'path=%s\n' "$requirements" >> "$GITHUB_OUTPUT"
       - name: Setup Python for free snapshot publishing
         if: env.PAGES_DATA_MODE == 'snapshot'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -236,7 +236,7 @@ jobs:
           node artifacts/release-control/scripts/release-receipt.mjs --receipt artifacts/release-acceptance.json --version "$version" --revision "$NEWS_SOURCE_REVISION" --public frontend/dist/release.json --release-status RELEASED_WITH_WARNINGS
       - name: Preserve the exact release acceptance record
         if: always() && inputs.formal_release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: formal-release-acceptance
           path: artifacts/release-acceptance.json
@@ -244,7 +244,7 @@ jobs:
           if-no-files-found: warn
       - name: Upload source-health evidence
         if: always() && env.PAGES_DATA_MODE == 'snapshot'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: snapshot-source-health
           path: artifacts/pages-source-health.json
@@ -252,14 +252,14 @@ jobs:
           if-no-files-found: ignore
       - name: Upload formal recovery provenance
         if: inputs.restore_release && steps.cached_app.outputs.restored == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: formal-recovery-provenance
           path: artifacts/formal-archive.json
           retention-days: 14
           if-no-files-found: error
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist
           retention-days: 8
@@ -277,4 +277,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
