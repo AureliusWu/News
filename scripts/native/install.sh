@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(realpath "${1:?Usage: install.sh PROJECT_ROOT}")
+BACKEND_LOCK="$ROOT/backend/requirements.lock"
 BASE=/opt/global-news
 NODE_VERSION=24.21.0
 RSSHUB_COMMIT=67305a500b0c90fba23a9155440ed28d2b011a6b
 test "$(id -u)" = 0 || { printf 'Run as root inside Ubuntu.\n'; exit 1; }
 test "$(uname -m)" = x86_64 || { printf 'This installer pins Linux x64 binaries.\n'; exit 1; }
 test "$(ps -p 1 -o comm=)" = systemd || { printf 'WSL systemd is required.\n'; exit 1; }
-test -f "$ROOT/backend/requirements.txt"
+test -f "$BACKEND_LOCK" || { printf 'Missing backend lock: %s\n' "$BACKEND_LOCK" >&2; exit 1; }
 if ! dpkg-query -W -f='${Status}\n' postgresql-16 python3-venv nginx-light 2>/dev/null | awk 'BEGIN { ok=1; n=0 } { n++; if ($0 != "install ok installed") ok=0 } END { exit !(ok && n == 3) }'; then
   made_policy=0
   if [ ! -e /usr/sbin/policy-rc.d ]; then
@@ -28,7 +29,7 @@ for account in news-app news-miniflux news-rsshub; do
 done
 install -d -m 755 "$BASE/bin" "$BASE/downloads" "$BASE/vendor"
 if [ ! -x "$BASE/venv/bin/python" ]; then python3 -m venv "$BASE/venv"; fi
-"$BASE/venv/bin/pip" install --disable-pip-version-check --timeout 30 --retries 2 -r "$ROOT/backend/requirements.txt"
+"$BASE/venv/bin/pip" install --disable-pip-version-check --timeout 30 --retries 2 -r "$BACKEND_LOCK"
 if [ ! -x "$BASE/bin/miniflux-2.3.3" ]; then
   curl -fL --retry 2 --connect-timeout 15 --max-time 180 https://github.com/miniflux/v2/releases/download/2.3.3/miniflux-linux-amd64 -o "$BASE/downloads/miniflux-2.3.3"
   printf '237bf0aed05e86c235b6bcfbad843bfc7bcdd6a628ece672eae3d1e013ddd244  %s\n' "$BASE/downloads/miniflux-2.3.3" | sha256sum -c -

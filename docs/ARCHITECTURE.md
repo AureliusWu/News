@@ -86,11 +86,12 @@ V0.1 保持单体服务形态，只保留最小可运行骨架。
 
 ## Docker 构建验证
 
-历史 Compose 栈继续使用现有 Dockerfile。影响构建输入的 PR 会分别构建后端和前端镜像，采集 worker 复用后端镜像。构建使用临时占位值解析 Compose。前端构建和后端运行读取同一份事件推介与质量门禁配置。临时断网容器校验后端非 root 身份、配置可读性和前端静态产物。
+历史 Compose 栈继续使用现有 Dockerfile。影响构建输入的 PR 会分别构建后端和前端镜像，采集 worker 复用后端镜像。构建使用临时占位值解析 Compose。前端构建和后端运行读取同一份事件推介与质量门禁配置。临时断网容器校验后端非 root 身份、配置可读性和前端静态产物。独立的 Compose 内部网络随后启动 PostgreSQL、后端与前端，通过模拟 Miniflux 响应运行一次真实的采集 worker，并经 Nginx 同源代理验证数据库健康和采集条目的查询结果。测试使用一次性数据卷。
 
 ## V0.2 native runtime status, 2026-09-16
 
-The current local route is WSL2 Ubuntu/systemd, not Docker Desktop. Official
+The current local route is WSL2 Ubuntu/systemd, with backend dependencies
+installed from `backend/requirements.lock`. Official
 RSS feeds flow through Miniflux, the ingestion worker, the dedicated News
 PostgreSQL database, FastAPI, and Nginx/Vue. Dedicated native clusters do not
 reuse Docker volumes. RSSHub is available as an optional adapter but all 36

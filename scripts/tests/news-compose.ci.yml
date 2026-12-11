@@ -1,0 +1,11 @@
+services:
+  postgres:
+    ports: !reset []
+  backend:
+    ports: !reset []
+  frontend:
+    ports: !reset []
+
+networks:
+  default:
+    internal: true

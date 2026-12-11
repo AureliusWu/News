@@ -12,6 +12,9 @@ on:
       - 'worker/**'
       - 'config/**'
       - 'infra/nginx/**'
+      - 'scripts/native/install.sh'
+      - 'scripts/tests/news-compose.ci.yml'
+      - 'scripts/tests/news_compose_smoke.py'
 
 permissions:
   contents: read
@@ -26,18 +29,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      POSTGRES_PASSWORD: build-only
-      MINIFLUX_DB_PASSWORD: build-only
-      MINIFLUX_ADMIN_PASSWORD: build-only
+      COMPOSE_PROJECT_NAME: news-image-check
+      COMPOSE_FILE: docker-compose.yml:scripts/tests/news-compose.ci.yml
+      POSTGRES_PASSWORD: ci-only
+      MINIFLUX_DB_PASSWORD: ci-only
+      MINIFLUX_ADMIN_PASSWORD: ci-only
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Validate the Compose configuration
-        run: docker compose --project-name news-image-check --env-file /dev/null config --quiet
+      - name: Validate the installer and Compose configuration
+        run: |
+          bash -n scripts/native/install.sh
+          docker compose --env-file /dev/null config --quiet
       - name: Build the backend and frontend images
-        run: docker compose --project-name news-image-check --env-file /dev/null build --pull backend frontend
+        run: docker compose --env-file /dev/null build --pull backend frontend
       - name: Verify the local images
         run: |
           docker image inspect --format '{{.Id}}' global-news-app:0.2.0 news-image-check-frontend
@@ -56,3 +63,13 @@ jobs:
             test -s /usr/share/nginx/html/index.html
             test -s /usr/share/nginx/html/sw.js
           '
+      - name: Verify Compose ingestion and proxied API
+        run: |
+          docker compose --env-file /dev/null up -d --no-build --wait --wait-timeout 120 postgres backend frontend
+          docker compose --env-file /dev/null run --rm --no-deps --no-build -T worker python - < scripts/tests/news_compose_smoke.py
+      - name: Show Compose logs on failure
+        if: failure()
+        run: docker compose --env-file /dev/null logs --no-color --tail=80 postgres backend frontend
+      - name: Clean up disposable Compose services
+        if: always()
+        run: docker compose --env-file /dev/null down --volumes --remove-orphans
