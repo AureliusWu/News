@@ -25,11 +25,16 @@ const allRegions = computed(() => meta.value?.regions || ["world", "china", "us"
 let observer: IntersectionObserver | undefined;
 let timer: ReturnType<typeof setInterval> | undefined;
 
+// Refresh replaces every loaded page. Keep readers' position when they return from an article.
+function refreshNearTop() {
+  if (!document.hidden && !offline.value && (!items.value.length || window.scrollY < 100)) {
+    void load("refresh");
+  }
+}
 function updateConnection() {
   offline.value = !navigator.onLine;
-  if (!offline.value) void load("refresh");
+  refreshNearTop();
 }
-function refreshOnFocus() { if (!document.hidden && !offline.value) void load("refresh"); }
 function pickTab(tab: typeof tabs[number]) {
   filters.region = tab.region;
   filters.category = tab.category;
@@ -53,10 +58,10 @@ onMounted(() => {
   }
   window.addEventListener("online", updateConnection);
   window.addEventListener("offline", updateConnection);
-  document.addEventListener("visibilitychange", refreshOnFocus);
+  document.addEventListener("visibilitychange", refreshNearTop);
   timer = setInterval(() => {
     now.value = Date.now();
-    if (!document.hidden && !offline.value && (items.value.length === 0 || window.scrollY < 100)) void load("refresh");
+    refreshNearTop();
   }, 60000);
 });
 onBeforeUnmount(() => {
@@ -64,7 +69,7 @@ onBeforeUnmount(() => {
   if (timer) clearInterval(timer);
   window.removeEventListener("online", updateConnection);
   window.removeEventListener("offline", updateConnection);
-  document.removeEventListener("visibilitychange", refreshOnFocus);
+  document.removeEventListener("visibilitychange", refreshNearTop);
 });
 watchReaderQuery(() => filters.q, value => { query.value = value; }, {immediate: true});
 </script>
