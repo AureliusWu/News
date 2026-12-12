@@ -1,4 +1,4 @@
-.reading-toolbar,.reading-page{--reader-border:rgba(90,105,110,.3);color:inherit}
+.reading-toolbar,.reading-page,.reading-actions{--reader-border:rgba(90,105,110,.3);color:inherit}
 .reading-toolbar{border:1px solid var(--reader-border);padding:16px 20px;margin:0 0 24px;border-radius:8px;background:linear-gradient(110deg,rgba(120,140,130,.06),transparent)}
 .reading-row,.reading-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .reading-actions{grid-column:1/-1;padding-top:12px;font-size:.85rem}
