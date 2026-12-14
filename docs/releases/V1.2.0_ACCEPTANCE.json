@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "version": "1.2.0",
+  "source_revision": "f791fd4a00567541d9970f998852299e7a4f16fd",
+  "approval": "owner-approved-release-with-warnings",
+  "accepted_by": "repository-owner",
+  "accepted_on": "2026-12-14",
+  "authorization_source": "The repository owner explicitly selected the risk-accepted v1.2.0 production option in the private ChatGPT conversation at 2026-12-14 11:11:04 Asia/Shanghai, after disclosure of incomplete seven-day freshness and physical-device/installed-PWA validation.",
+  "disclaimer": "The two waivers apply only to this version and exact application source. Waived does not mean passed. Existing thresholds, failed observations and missing evidence are retained.",
+  "waivers": [
+    {
+      "id": "seven-day-freshness-and-scheduling",
+      "disposition": "WAIVED_FOR_THIS_RELEASE",
+      "observed_status": "NOT_PASSED",
+      "limitation": "The exact v1.2.0 source does not have a complete seven-day observation window reaching the original two-hour/95% requirement. The previous live snapshot generated at 07:51 Asia/Shanghai was more than three hours old when inspected around 11:04. Build-only collection succeeded once with 34/38 healthy sources and 808 articles; that is not continuing production freshness.",
+      "evidence": [
+        "https://github.com/AureliusWu/News/actions/runs/49202663684",
+        "docs/V1.2.0_RELEASE_WAIVERS.md"
+      ]
+    },
+    {
+      "id": "physical-device-and-installed-pwa-acceptance",
+      "disposition": "WAIVED_FOR_THIS_RELEASE",
+      "observed_status": "PARTIAL",
+      "limitation": "Physical-device installed-PWA installation, update and offline verification across supported mobile browsers are incomplete. Automated browser and native APK checks are separate evidence and do not stand in for the installed mobile PWA.",
+      "evidence": [
+        "https://github.com/AureliusWu/News/actions/runs/49203157479",
+        "docs/V1.2.0_RELEASE_WAIVERS.md"
+      ]
+    }
+  ]
+}
