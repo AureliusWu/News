@@ -132,6 +132,26 @@ describe("News timeline", () => {
     await flushPromises();
     expect(view.findAll("article")).toHaveLength(2);
   });
+  it("preserves paginated stories on return and reconnect, but refreshes at the top", async () => {
+    news = async url => json(url.includes("cursor=") ? page([article(2)]) : page([article(1)], "next"));
+    const view = await render();
+    await view.find(".load-more button").trigger("click");
+    await flushPromises();
+    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    vi.stubGlobal("scrollY", 1200);
+    const before = fetchMock.mock.calls.length;
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("online"));
+    await flushPromises();
+    expect(fetchMock).toHaveBeenCalledTimes(before);
+    expect(view.findAll("article")).toHaveLength(2);
+
+    vi.stubGlobal("scrollY", 0);
+    news = async () => json(page([article(3)]));
+    document.dispatchEvent(new Event("visibilitychange"));
+    await flushPromises();
+    expect(view.find("article").attributes("data-news-id")).toBe("3");
+  });
   it("keeps existing articles visible during refresh", async () => {
     const view = await render();
     let resolve: (response: Response) => void = () => {};
