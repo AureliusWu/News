@@ -1,6 +1,6 @@
 # 全球新闻 · Android 原生阅读器
 
-**0.1.0-debug · Android 8.0（API 26）及以上。** 这是独立的 Android 预览工程，不是网站正式发布版本。应用使用 Kotlin 与 Jetpack Compose 渲染，不嵌入网页，不需要启动本地服务器。
+**Android 8.0（API 26）及以上。** [0.1.0 正式签名 APK](https://github.com/AureliusWu/News/releases/tag/android-v0.1.0) 与网页独立发版。正式包为 `com.aureliuswu.news`，不覆盖 `com.aureliuswu.news.debug` 调试包。应用使用 Kotlin 与 Jetpack Compose 渲染，不嵌入网页，不需要启动本地服务器。
 
 ## 使用
 
