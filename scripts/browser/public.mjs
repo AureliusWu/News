@@ -9,8 +9,10 @@ import {requireIsolatedCI} from './server.mjs';
 requireIsolatedCI();
 const site='https://aureliuswu.github.io/News/';
 const revision=process.env.EXPECTED_REVISION;
+const expectedVersion=process.env.EXPECTED_VERSION;
+if(!/^\d+\.\d+\.\d+$/.test(expectedVersion||'')) throw new Error('Pin the exact deployed application version.');
 const expectedStatus=process.env.EXPECTED_RELEASE_STATUS || 'CANDIDATE';
-const receipt=expectedStatus==='CANDIDATE'?undefined:JSON.parse(await readFile(new URL('../../docs/releases/V1.1.0_ACCEPTANCE.json',import.meta.url),'utf8'));
+const receipt=expectedStatus==='CANDIDATE'?undefined:JSON.parse(await readFile(new URL(`../../docs/releases/V${expectedVersion}_ACCEPTANCE.json`,import.meta.url),'utf8'));
 if(!/^[a-f0-9]{40}$/.test(revision||'')) throw new Error('Pin the exact deployed application source.');
 const directory='artifacts/public-verification';
 await mkdir(directory,{recursive:true});
@@ -18,7 +20,7 @@ async function identity() {
   const response=await fetch(new URL('release.json',site),{cache:'no-store',signal:AbortSignal.timeout(30000)});
   if(!response.ok) throw new Error(`release.json HTTP ${response.status}`);
   const release=await response.json();
-  return validatePublicRelease(release,{version:'1.1.0',revision,status:expectedStatus,receipt});
+  return validatePublicRelease(release,{version:expectedVersion,revision,status:expectedStatus,receipt});
 }
 const release=await identity();
 await writeFile(join(directory,'release.json'),JSON.stringify(release,null,2)+'\n');
@@ -35,13 +37,13 @@ try {
       cards:document.querySelectorAll('.news-card').length,footer:document.querySelector('footer')?.textContent}));
     smoke.widths.push({width,status:response.status(),...layout});
     await page.screenshot({path:join(directory,`public-${width}.png`)});
-    if(response.status()!==200 || layout.scroll>layout.client || !layout.footer?.includes('V1.1.0') ||
+    if(response.status()!==200 || layout.scroll>layout.client || !layout.footer?.includes(`V${expectedVersion}`) ||
         layout.footer.includes('候选')!==(expectedStatus==='CANDIDATE')) throw new Error('Public layout or release label failed.');
   }
   const updateSummary=page.getByText('页面更新与本地收藏',{exact:true});
   await updateSummary.click();
   const channelText=await page.locator('.reading-toolbar details').filter({hasText:'页面更新与本地收藏'}).innerText();
-  if(!channelText.includes('V1.1.0') || channelText.includes('候选')!==(expectedStatus==='CANDIDATE'))
+  if(!channelText.includes(`V${expectedVersion}`) || channelText.includes('候选')!==(expectedStatus==='CANDIDATE'))
     throw new Error('Visible release channel differs from the expected metadata.');
   smoke.visible_channel=channelText;
   await page.screenshot({path:join(directory,'public-release-channel.png')});

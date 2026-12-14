@@ -2,6 +2,10 @@ name: Public News release verification
 on:
   workflow_dispatch:
     inputs:
+      expected_version:
+        description: Exact deployed app version, for example 1.2.0
+        required: true
+        type: string
       expected_revision:
         description: Exact deployed candidate application source
         required: true
@@ -28,6 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
+      EXPECTED_VERSION: ${{ inputs.expected_version }}
       EXPECTED_REVISION: ${{ inputs.expected_revision }}
       RUN_PUBLIC_PERFORMANCE: ${{ inputs.run_performance }}
       EXPECTED_RELEASE_STATUS: ${{ inputs.expected_release_status }}
