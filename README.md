@@ -4,11 +4,11 @@
 [![Version](https://img.shields.io/github/v/tag/AureliusWu/News?sort=semver&style=flat-square&label=version)](https://github.com/AureliusWu/News/tags) [![Build](https://github.com/AureliusWu/News/actions/workflows/deploy-gh-pages.yml/badge.svg?branch=main)](https://github.com/AureliusWu/News/actions/workflows/deploy-gh-pages.yml) [![Last commit](https://img.shields.io/github/last-commit/AureliusWu/News?style=flat-square)](https://github.com/AureliusWu/News/commits/main) [![License](https://img.shields.io/github/license/AureliusWu/News?style=flat-square)](LICENSE)
 <!-- project-badges:end -->
 
-当前正式版：`1.1.0`，状态为 `RELEASED_WITH_WARNINGS`。
+当前网页正式版：`1.2.0`，状态为 `RELEASED_WITH_WARNINGS`。
 
 移动端优先的全球新闻聚合 PWA。公开版本使用 GitHub Actions 定时生成新闻快照并部署到 GitHub Pages，不依赖常驻公网 API。
 
-[访问网站](https://aureliuswu.github.io/News/) · [v1.1.0 Release](https://github.com/AureliusWu/News/releases/tag/v1.1.0)
+[访问网站](https://aureliuswu.github.io/News/) · [网页 Release](https://github.com/AureliusWu/News/releases/tag/v1.2.0) · [Android 正式 APK](https://github.com/AureliusWu/News/releases/tag/android-v0.1.0)
 
 ## 核心能力
 
@@ -59,7 +59,7 @@ uv pip compile --universal --python-version 3.12 scripts/snapshot/requirements.t
 
 ## AI / 维护者入口
 
-修改前先读 [AGENTS.md](AGENTS.md)。当前发行事实、风险接受与未完成验收见 [V1.1.0_HANDOFF.md](docs/V1.1.0_HANDOFF.md) 和 [V1.1.0_RELEASE_WAIVERS.md](docs/V1.1.0_RELEASE_WAIVERS.md)。
+修改前先读 [AGENTS.md](AGENTS.md)。当前发行事实、风险接受与未完成验收见 [v1.2.0 发布交接](docs/V1.2.0_HANDOFF.md) 和 [v1.2.0 风险记录](docs/V1.2.0_RELEASE_WAIVERS.md)。
 
 - 不借用旧版本豁免或验收结果给新版本放行。
 - 新闻源配置化，不把来源硬编码进业务逻辑。
