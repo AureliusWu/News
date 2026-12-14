@@ -176,3 +176,7 @@ Validated online snapshots are returned without waiting for CacheStorage.open or
 ### 2026-10-15 Homepage snapshot startup warmup
 
 In snapshot builds only, bootstrap starts the homepage metadata request through the existing provider singleton before importing the Vue main module. That request warms the same validated snapshot and pending download used by the page, allowing JSON download to overlap application loading without replacing global fetch or adding a second successful download. API builds and non-homepage routes retain lazy requests. Warmup failures are contained and leave the normal page request and validated cache fallback responsible for user-visible state. Public cold-navigation measurements must verify request sharing, startup order, layout stability, and the original performance threshold independently.
+
+## Android 原生阅读器（独立预览）
+
+[android/](../android/README.md) 是 Kotlin + Jetpack Compose 客户端，直接读取现有 Pages 的完整 `data/news.json`。不嵌入 PWA、不调用本地可选后端，也不改变采集、正式发布或监测链路。客户端分离原文发布时间与快照生成时间，校验完整快照后再原子更新应用私有缓存；两小时延迟提示与 72 小时有效期沿用现有约定。Android 调试版独立编号，不继承 Web 版发布批准。
