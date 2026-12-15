@@ -76,7 +76,10 @@ internal data class ReadingState(
         else ReadingState(refreshing = refreshing, problem = Problem.EXPIRED)
 }
 
-// The ViewModel serializes refreshes. All disk, parsing and network work runs on IO.
+// A ViewModel serializes its own refreshes, but another reader can share the app's cache.
+// Keep network requests outside this process-wide compare-and-replace section.
+private val editionCommitLock = Any()
+
 internal class NewsRepository(
     private val cache: EditionCache,
     private val fetch: () -> ByteArray = ::fetchPublishedSnapshot,
@@ -95,12 +98,18 @@ internal class NewsRepository(
     fun refresh(previous: ReadingState): ReadingState {
         fun fallback(problem: Problem): ReadingState {
             val valid = previous.at(clock.instant())
-            val reason = if (valid.problem == Problem.EXPIRED && problem == Problem.OFFLINE) {
+            val saved = cached()
+            val retained = if (saved.edition != null &&
+                (valid.edition == null || saved.edition.generatedAt > valid.edition.generatedAt)
+            ) saved else valid
+            val reason = if (retained.edition == null && problem == Problem.OFFLINE &&
+                (valid.problem == Problem.EXPIRED || saved.problem == Problem.EXPIRED)
+            ) {
                 Problem.EXPIRED
             } else {
                 problem
             }
-            return valid.copy(refreshing = false, problem = reason)
+            return retained.copy(refreshing = false, problem = reason)
         }
         val bytes: ByteArray
         val edition: Edition
@@ -116,6 +125,29 @@ internal class NewsRepository(
         }
         val prior = previous.at(clock.instant()).edition
         if (prior != null && edition.generatedAt < prior.generatedAt) return fallback(Problem.OLDER)
+        return synchronized(editionCommitLock) { save(bytes, edition) }
+    }
+
+    private fun save(bytes: ByteArray, edition: Edition): ReadingState {
+        val saved = try {
+            cache.read()
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+        if (saved != null) {
+            // Equal timestamps and lengths can still contain editorial corrections.
+            if (bytes.contentEquals(saved)) return ReadingState(edition)
+            val other = try {
+                SnapshotCodec.decode(saved, clock.instant())
+            } catch (_: Rejected) {
+                null // Invalid or expired files must not block recovery.
+            }
+            if (other != null && other.generatedAt > edition.generatedAt) {
+                return ReadingState(other, fromDisk = true, problem = Problem.OLDER)
+            }
+        }
         val problem = try {
             cache.replace(bytes)
             null
