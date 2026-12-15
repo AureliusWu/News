@@ -81,6 +81,22 @@ class NewsRepositoryTest {
         assertEquals("世界 AI 快讯", repo.cached().edition?.articles?.first()?.title)
     }
 
+    @Test fun cacheComparisonChecksTheTailOfMultiBlockResponses() {
+        // Serve the same edition twice, with only the final byte of a long
+        // unconsumed metadata value changed. Compare raw data, not decoded fields.
+        val prefix = "a".repeat(48 * 1024 + 12)
+        val first = fixture().replace("accepted", prefix + "b").toByteArray()
+        val next = fixture().replace("accepted", prefix + "c").toByteArray()
+        assertEquals(first.size, next.size)
+        assertTrue(first.size > 48 * 1024)
+        val original = repository { first }.refresh(ReadingState())
+        assertNull(original.problem)
+        val revised = repository { next }.refresh(original)
+        assertNull(revised.problem)
+        assertEquals(original.edition, revised.edition)
+        assertTrue(EditionCache(temporary.root).read().contentEquals(next))
+    }
+
     @Test fun slowResponseCannotRollBackANewerEditionSavedByAnotherReader() {
         val initial = repository { fixture(reference.minusSeconds(120)).toByteArray() }
             .refresh(ReadingState())
